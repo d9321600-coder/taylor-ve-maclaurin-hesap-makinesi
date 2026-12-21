@@ -1,0 +1,87 @@
+"""
+MAT111 Matematik I - Taylor / Maclaurin Hesap Makinesi
+sin(x), cos(x) (derece girişli) ve e^x fonksiyonlarını Maclaurin serisi ile hesaplar.
+Her terim için yaklaşıklığı, gerçek hatayı ve Lagrange hata sınırını gösterir.
+"""
+
+import math
+
+
+def faktoriyel(n):
+    """n! (faktöriyel) değerini hesaplar."""
+    sonuc = 1
+    for i in range(2, n + 1):
+        sonuc *= i
+    return sonuc
+
+
+def maclaurin_hesapla(secim, deger, terim_sayisi):
+    """Seçilen fonksiyon için terim bazlı yaklaşıklık ve hata tablosu yazdırır."""
+    if secim == "1":
+        x = math.radians(deger)
+        ad, gercek = f"sin({deger}°)", math.sin(x)
+    elif secim == "2":
+        x = math.radians(deger)
+        ad, gercek = f"cos({deger}°)", math.cos(x)
+    else:
+        x = deger
+        ad, gercek = f"e^{deger}", math.exp(x)
+
+    birim = "rad" if secim in ("1", "2") else "birimsiz"
+    print(f"\n--- {ad} (x = {x:.6f} {birim}) | Gerçek Değer = {gercek:.10f} ---")
+    print(f"{'Terim':<6} {'Yaklaşım':<16} {'Gerçek Hata':<16} {'Lagrange Sınırı':<16}")
+    print("-" * 58)
+
+    yaklasim = 0.0
+    for k in range(terim_sayisi):
+        if secim == "1":  # sin(x): tek üsler (2k+1)
+            us = 2 * k + 1
+            terim = ((-1) ** k) * (x ** us) / faktoriyel(us)
+            sinir = (abs(x) ** (us + 2)) / faktoriyel(us + 2)
+        elif secim == "2":  # cos(x): çift üsler (2k)
+            us = 2 * k
+            terim = ((-1) ** k) * (x ** us) / faktoriyel(us)
+            sinir = (abs(x) ** (us + 2)) / faktoriyel(us + 2)
+        else:  # e^x: tüm üsler (k)
+            terim = (x ** k) / faktoriyel(k)
+            m_ust = math.exp(x) if x > 0 else 1.0
+            sinir = m_ust * (abs(x) ** (k + 1)) / faktoriyel(k + 1)
+
+        yaklasim += terim
+        hata = abs(gercek - yaklasim)
+        print(f"{k + 1:<6} {yaklasim:<16.10f} {hata:<16.4e} {sinir:<16.4e}")
+
+    print("-" * 58)
+
+
+def main():
+    while True:
+        print("\n=== MACLAURİN HESAP MAKİNESİ ===")
+        print("1) sin(x) [Derece]")
+        print("2) cos(x) [Derece]")
+        print("3) e^x")
+        print("0) Çıkış")
+
+        secim = input("Seçiminiz: ").strip()
+        if secim == "0":
+            print("Çıkış yapıldı.")
+            break
+        if secim not in ("1", "2", "3"):
+            print("Geçersiz seçim!")
+            continue
+
+        if secim in ("1", "2"):
+            deger = float(input("Açı değerini girin (derece): "))
+        else:
+            deger = float(input("x değerini girin: "))
+
+        n = int(input("Terim sayısını (N) girin: "))
+        if n <= 0:
+            print("Terim sayısı 0'dan büyük olmalıdır.")
+            continue
+
+        maclaurin_hesapla(secim, deger, n)
+
+
+if __name__ == "__main__":
+    main()
